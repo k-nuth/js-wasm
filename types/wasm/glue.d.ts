@@ -1348,6 +1348,9 @@ export declare class BlockTicksNative {
     equals(other: BlockTicksNative): boolean;
     notEqual(other: BlockTicksNative): boolean;
 }
+export declare class ErrorInfoNative {
+    static message(code: number): string;
+}
 declare const _RuleForkEnumNativeIntToKey: readonly ["no_rules", "easy_blocks", "bip16_rule", "bip30_rule", "bip34_rule", "bip66_rule", "bip65_rule", "bip90_rule", "allow_collisions", "bip68_rule", "bip112_rule", "bip113_rule", "bch_uahf", "bch_daa_cw144", "bch_pythagoras", "bch_euclid", "bch_pisano", "bch_mersenne", "bch_fermat", "bch_euler", "bch_gauss", "bch_descartes", "bch_lobachevski", "bch_galois", "bch_leibniz", "retarget", "unverified", "bip34_activations", "bip9_bit0_group", "bip9_bit1_group", "all_rules"];
 export declare type RuleForkEnumNative = (typeof _RuleForkEnumNativeIntToKey)[number];
 export declare function RuleForkEnumNativeToInt(value: RuleForkEnumNative): number;
