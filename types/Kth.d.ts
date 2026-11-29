@@ -3,6 +3,7 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 export declare class Kth {
+    static errorMessage(code: number): string;
     static getLibconfig(): {
         architecture: string;
         osName: string;

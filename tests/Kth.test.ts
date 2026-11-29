@@ -2,9 +2,22 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-import { Kth } from '..';
+import { Interpreter, Kth, Program, Script } from '..';
 
 describe('Kth', () => {
+    it('describes the native error from an empty alternate stack', () => {
+        const script = Script.fromData(Uint8Array.of(0x6c), false)!;
+        const program = new Program(script);
+        try {
+            const code = Interpreter.run(program);
+            expect(code).toBe(197);
+            expect(Kth.errorMessage(code)).toBe('insufficient alt stack');
+            expect(Kth.errorMessage(-1)).toBe('invalid code');
+        } finally {
+            program.dispose();
+        }
+    });
+
     describe('getLibconfig', () => {
         it('should return a properly structured LibConfig object with valid default values', async () => {
             const config = Kth.getLibconfig();
@@ -15,7 +28,7 @@ describe('Kth', () => {
             const runtime = globalThis as typeof globalThis & {
                 process?: { env?: Record<string, string | undefined> };
             };
-            expect(config.cppapiVersion).toBe(runtime.process?.env?.KTH_EXPECTED_CPP_VERSION ?? '1.8.0');
+            expect(config.cppapiVersion).toBe(runtime.process?.env?.KTH_EXPECTED_CPP_VERSION ?? '1.8.1');
 
             // General System Information
             expect(config.architecture).toEqual('WASM');
