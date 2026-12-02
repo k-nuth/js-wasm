@@ -1,6 +1,6 @@
 {
     "name": "@knuth/js-wasm",
-    "version": "4.2.0",
+    "version": "4.3.0",
     "publishConfig": {
         "access": "public"
     },
@@ -54,8 +54,8 @@
         "node": ">=22"
     },
     "knuth": {
-        "coreVersion": "1.8.1",
-        "coreCommit": "3f778d5e0261ee24142f4e2b81ee0439e1127b3f",
+        "coreVersion": "1.9.0",
+        "coreCommit": "ff4507afd4cb8812239b4a08b7b8c62be8134f3a",
         "emscriptenVersion": "6.0.13"
     }
 }
