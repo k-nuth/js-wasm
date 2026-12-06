@@ -2,8 +2,8 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-import { Script, Opcode, RuleFork, Transaction, OutputPoint, Input, Output, Program } from '..';
-import { bytesToHexStr, hexStrToBytes } from '..';
+import { Script, Opcode, RuleFork, ScriptUpgrades, Transaction, OutputPoint, Input, Output, Program } from '..';
+import { bytesToHexStr, decodeHash, hexStrToBytes } from '..';
 
 const noRules = RuleFork.noRules;
 const allRules = RuleFork.allRules;
@@ -95,4 +95,47 @@ describe('Program', () => {
     });
 
 
+});
+
+describe('Program: the output an input spends', () => {
+    const spentHash = decodeHash('000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f');
+    let lockingScript: Script;
+    // OP_0 OP_UTXOVALUE: the value of the output the first input spends
+    let readsSpentValue: Script;
+
+    beforeAll(() => {
+        lockingScript = Script.fromData(hexStrToBytes('76a91406ccef231c2db72526df9338894ccf9355e8f12188ac'), false) as Script;
+        readsSpentValue = Script.fromData(hexStrToBytes('00c6'), false) as Script;
+    });
+
+    function spentValueSeenBy(previousOutput: OutputPoint): string {
+        const tx = new Transaction(2, 0, [new Input(previousOutput, new Script(new Uint8Array(0), false), 0xffffffff)], [new Output(1000n, lockingScript)]);
+        const program = new Program(readsSpentValue, tx, 0, ScriptUpgrades.bchLeibniz, 20000n);
+        try {
+            expect(program.evaluate()).toBe(0);
+            expect(program.size).toBe(1);
+            return bytesToHexStr(program.item(0));
+        } finally {
+            program.dispose();
+        }
+    }
+
+    it('Should let a script read the value of the cached output', () => {
+        const previousOutput = new OutputPoint(spentHash, 0);
+        previousOutput.cachedOutput = new Output(20000n, lockingScript);
+        expect(spentValueSeenBy(previousOutput)).toEqual('204e');
+    });
+
+    it('Should let a script see that the output is not known when none is cached', () => {
+        // -1 as a script number
+        expect(spentValueSeenBy(new OutputPoint(spentHash, 0))).toEqual('81');
+    });
+
+    it('Should keep the cached output on the JavaScript object after converting it', () => {
+        const previousOutput = new OutputPoint(spentHash, 0);
+        const cached = new Output(20000n, lockingScript);
+        previousOutput.cachedOutput = cached;
+        spentValueSeenBy(previousOutput);
+        expect(previousOutput.cachedOutput).toBe(cached);
+    });
 });
