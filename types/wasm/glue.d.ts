@@ -225,6 +225,12 @@ export declare class HdLineageNative {
 export declare class EllipticCurveNative {
     static secretToPublic(secret: Uint8Array): [boolean, Uint8Array];
 }
+export declare class Slhdsa128sNative {
+    static generateKeyPair(secret_seed: Uint8Array, secret_prf: Uint8Array, public_seed: Uint8Array): [Uint8Array, Uint8Array];
+    static sign(secret_key: Uint8Array, message: Uint8Array, context: Uint8Array): [boolean, Uint8Array];
+    static signHedged(secret_key: Uint8Array, message: Uint8Array, context: Uint8Array, randomness: Uint8Array): [boolean, Uint8Array];
+    static verify(public_key: Uint8Array, signature: Uint8Array, message: Uint8Array, context: Uint8Array): boolean;
+}
 export declare class HdPublicNative {
     private readonly [ptrSym];
     private constructor();
@@ -872,6 +878,8 @@ export declare class OutputPointNative {
     static createNull(): OutputPointNative;
     isMature(height: number): boolean;
     isMatureWithTicks(ticks: BlockTicksNative, height: number): boolean;
+    cachedOutput(): OutputNative;
+    setCachedOutput(value: OutputNative): void;
     equals(other: OutputPointNative): boolean;
     notEqual(other: OutputPointNative): boolean;
     less(x: OutputPointNative): boolean;

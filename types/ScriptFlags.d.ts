@@ -36,6 +36,7 @@ export declare const ScriptFlags: Readonly<{
     bchBitwiseOps: 536870912n;
     bchP2s: 1073741824n;
     bch2027May: 2147483648n;
+    bchHybridSignatures: 4294967296n;
     bchVmLimitsStandard: 144115188075855872n;
     bchMinimalif: 288230376151711744n;
     bchInputSigchecks: 576460752303423488n;
