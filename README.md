@@ -6,7 +6,7 @@
 [![License](https://img.shields.io/badge/license-MIT-blue.svg?style=for-the-badge)](LICENSE.md)
 <a target="_blank" href="https://t.me/knuth_cash">![Telegram](https://img.shields.io/badge/telegram-chat-blue.svg?logo=telegram&style=for-the-badge)</a>
 
-**Knuth JS-WASM** provides Bitcoin Cash primitives through WebAssembly. Build wallets, validate addresses and work with transactions in browsers and Node.js. Version 4.4.0 uses KTH 1.10.0 and Emscripten 6.0.13.
+**Knuth JS-WASM** provides Bitcoin Cash primitives through WebAssembly. Build wallets, validate addresses and work with transactions in browsers and Node.js. Version 4.4.1 uses KTH 1.10.0 and Emscripten 6.0.13.
 
 ## Installation
 
@@ -215,12 +215,12 @@ Try it in your browser at [kth.cash](https://kth.cash/#wasm-demo) — no install
 ## Browser Usage
 
 ```html
-<script src="https://unpkg.com/@knuth/js-wasm@4.4.0/src/kth.js"></script>
+<script src="https://unpkg.com/@knuth/js-wasm@4.4.1/src/kth.js"></script>
 <script>
     const { loadLib, PaymentAddress } = __KTH_MODULE__;
     loadLib(
-        'https://unpkg.com/@knuth/js-wasm@4.4.0/src/kth.wasm',
-        'https://unpkg.com/@knuth/js-wasm@4.4.0/src/kth.js'
+        'https://unpkg.com/@knuth/js-wasm@4.4.1/src/kth.wasm',
+        'https://unpkg.com/@knuth/js-wasm@4.4.1/src/kth.js'
     ).then(() => {
         const address = PaymentAddress.fromString('bitcoincash:qpm2qsznhks23z7629mms6s4cwef74vcwvy22gdx6a');
         if (address) console.log(address.encodedLegacy());

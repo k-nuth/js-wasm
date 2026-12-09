@@ -2,7 +2,7 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-import { Script, Opcode, RuleFork, ScriptUpgrades, Transaction, OutputPoint, Input, Output, Program } from '..';
+import { Script, Opcode, RuleFork, ScriptUpgrades, Transaction, OutputPoint, Input, Output, Program, free } from '..';
 import { bytesToHexStr, decodeHash, hexStrToBytes } from '..';
 
 const noRules = RuleFork.noRules;
@@ -130,6 +130,58 @@ describe('Program: the output an input spends', () => {
         // -1 as a script number
         expect(spentValueSeenBy(new OutputPoint(spentHash, 0))).toEqual('81');
     });
+
+    for (const value of [undefined, 0n, 20000n]) {
+        for (const destroy of [false, true]) {
+            it(`Should round-trip a cached output of ${value} (destroy=${destroy})`, () => {
+                const point = new OutputPoint(spentHash, 0);
+                if (value !== undefined) {
+                    point.cachedOutput = new Output(value, lockingScript);
+                }
+                const native = point.toNative();
+                let restored: OutputPoint;
+                try {
+                    restored = OutputPoint.fromNative(native, destroy);
+                    if (!destroy) {
+                        expect(native.index()).toBe(0);
+                        expect(native.cachedOutput().isValid()).toBe(value !== undefined);
+                    }
+                } finally {
+                    if (!destroy) {
+                        free(native);
+                    }
+                }
+                // Read the result after the native parent has been released.
+                expect(restored.hash).toEqual(spentHash);
+                expect(restored.index).toBe(0);
+                if (value === undefined) {
+                    expect(restored.cachedOutput).toBeUndefined();
+                } else {
+                    expect(restored.cachedOutput?.value).toBe(value);
+                    expect(restored.cachedOutput?.toData(true)).toEqual(point.cachedOutput!.toData(true));
+                }
+            });
+        }
+    }
+
+    for (const value of [undefined, 20000n]) {
+        it(`Should preserve a spent output of ${value} through a native transaction`, () => {
+            const point = new OutputPoint(spentHash, 0);
+            if (value !== undefined) {
+                point.cachedOutput = new Output(value, lockingScript);
+            }
+            const tx = new Transaction(2, 0,
+                [new Input(point, new Script(new Uint8Array(0), false), 0xffffffff)],
+                [new Output(1000n, lockingScript)]);
+            const restored = Transaction.fromNative(tx.toNative(), true);
+            const previousOutput = restored.inputs![0].previousOutput!;
+            expect(previousOutput.cachedOutput?.value).toBe(value);
+            if (value === undefined) {
+                expect(previousOutput.cachedOutput).toBeUndefined();
+            }
+            expect(spentValueSeenBy(previousOutput)).toEqual(value === undefined ? '81' : '204e');
+        });
+    }
 
     it('Should keep the cached output on the JavaScript object after converting it', () => {
         const previousOutput = new OutputPoint(spentHash, 0);
